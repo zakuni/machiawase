@@ -5,6 +5,7 @@ require 'geocoder'
 require 'msgpack'
 require 'machiawase/version'
 require 'machiawase/geocoding'
+require 'machiawase/station'
 require 'machiawase/place'
 require 'machiawase/rendezvous'
 
@@ -16,13 +17,6 @@ module Machiawase
   # @raise [PlaceNotFound] if one of the addresses cannot be found.
   # @raise [GeocodingError] if the geocoding service cannot be used.
   def self.where(*addresses)
-    places = Array.new
-    addresses.each do |address|
-      g = Place.geocode(address)
-      raise PlaceNotFound.new(address) if g['lat'].nil? || g['lon'].nil?
-      places << Place.new(g['lat'], g['lon'])
-    end
-    m = Rendezvous.new(*places)
-    m.place
+    Rendezvous.new(*addresses.map { |address| Place.find(address) }).place
   end
 end
