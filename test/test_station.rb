@@ -3,15 +3,17 @@ require File.expand_path 'test_helper', File.dirname(__FILE__)
 class TestStation < Minitest::Test
   include Machiawase
 
-  # Stations are only looked up with Nominatim, so stand in for it without the network.
-  def with_nominatim(stubs)
+  # Stations are only looked up with these services, so stand in for them without the network.
+  def with_nominatim(stubs, &block) = with_lookup(:nominatim, stubs, &block)
+
+  def with_lookup(lookup, stubs)
     searched = []
     original = Geocoder.method(:search)
     Geocoder.define_singleton_method(:search) do |query, options = {}|
       searched << [query, options.dig(:params, :countrycodes)]
       stubs.fetch(query).map { |data| Geocoder::Result::Test.new(data) }
     end
-    Geocoder.configure(:lookup => :nominatim)
+    Geocoder.configure(:lookup => lookup)
     yield
     searched
   ensure
@@ -52,5 +54,28 @@ class TestStation < Minitest::Test
       assert_equal 'ソウル', Place.find('ソウル駅').address
       assert_raises(PlaceNotFound) { Place.find('駅') }
     end
+  end
+
+  def test_location_iq
+    # Its results have no name.
+    station = result(nil, '東京, 丸の内, 日本').reject { |key, _| key == 'name' }
+    other   = station.merge('address' => '東京タワー, 日本')
+    searched = with_lookup(:location_iq, '東京 駅' => [other, station]) do
+      assert_equal '東京, 丸の内, 日本', Place.find('東京駅').address
+    end
+    assert_equal [['東京 駅', 'jp']], searched
+  end
+
+  def nearest(*stations)
+    results = stations.map { |name, lat| result(name, name).merge('coordinates' => [lat, 140.8]) }
+    Geocoder::Lookup::Test.add_stub(Station::PHRASE, results)
+    Station.nearest(38.2, 140.8)&.name
+  end
+
+  def test_nearest
+    assert_equal '近い駅', nearest(['遠い', 38.208], ['近い', 38.203], [nil, 38.2])
+    assert_equal '少し遠い駅', nearest(['少し遠い', 38.25])
+    assert_nil nearest(['遠すぎる', 38.5])
+    assert_nil nearest
   end
 end

@@ -2,7 +2,7 @@
 module Machiawase
 
   # @!attribute [r] name
-  #   @return [String, nil] the name given to {Place.find}.
+  #   @return [String, nil] the name given to {Place.find}, or the name of a station.
   # @!attribute [r] address
   #   @return [String] the address.
   # @!attribute [r] google_map_url
@@ -51,12 +51,16 @@ module Machiawase
     end
 
     def self.search(name)
-      GeocodingError.wrap { Station.find(name.to_s) || Geocoder.search(name).first }
+      GeocodingError.with_fallback do |lookup|
+        Station.find(name.to_s, lookup) || Geocoder.search(name, :lookup => lookup).first
+      end
     end
     private_class_method :search
 
     def address
-      @address ||= GeocodingError.wrap { Geocoder.address([@lat, @lon]) }
+      @address ||= GeocodingError.with_fallback do |lookup|
+        Geocoder.address([@lat, @lon], :lookup => lookup, :params => address_params(lookup))
+      end
     end
 
     # @return [Hash] attributes with Hash format.
@@ -76,6 +80,14 @@ module Machiawase
 
     def to_msgpack
       to_h.to_msgpack
+    end
+
+    private
+
+    # For a house number, LocationIQ uses other data than OpenStreetMap, which mixes Japanese
+    # and English such as "Minato, 東京, みなと". Ask only for the street (17) to avoid it.
+    def address_params(lookup)
+      lookup == :location_iq ? { :zoom => 17 } : {}
     end
   end
 end
