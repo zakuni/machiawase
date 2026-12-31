@@ -2,7 +2,8 @@
 
 Provides command line usage and library to get a middle point of plural points.
 
-[![Build Status](https://travis-ci.org/zakuni/machiawase.png)](https://travis-ci.org/zakuni/machiawase)
+Requires Ruby 3.1 or later. No API key is needed: places are looked up with
+[Nominatim](https://nominatim.org/) (© OpenStreetMap contributors), at most one request per second.
 
 ## Installation
 
@@ -33,7 +34,18 @@ or
 
 ### As a Library
 
-see <http://rubydoc.info/gems/machiawase>
+```ruby
+place = Machiawase.where('渋谷駅', '東京駅')
+place.address
+place.lat
+```
+
+`Machiawase.where` raises `Machiawase::PlaceNotFound` for an unknown place
+and `Machiawase::GeocodingError` when the geocoding service cannot be used.
+
+To use another geocoding service, call `Geocoder.configure` after requiring machiawase.
+
+see <https://rubydoc.info/gems/machiawase>
 
 ## Contributing
 

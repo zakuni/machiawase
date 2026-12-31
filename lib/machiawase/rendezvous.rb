@@ -10,7 +10,7 @@ module Machiawase
     #   @return [Array<Place>] the array of given places.
     #   @see Place
 
-    attr_reader :place, :places, :lat, :lon, :address, :near_station
+    attr_reader :place, :places, :lat, :lon, :address
     
     # @param places [Array<Place>] the array of places. 
     def initialize(*places)
@@ -35,11 +35,6 @@ module Machiawase
     def address
       @place ||= middle_of(*@places)
       @place.address
-    end
-
-    def near_station
-      @place ||= middle_of(*@places)
-      @place.near_station
     end
 
     # @return [Hash] the attributes with Hash format.

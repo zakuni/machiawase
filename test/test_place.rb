@@ -2,16 +2,16 @@
 # -*- coding: utf-8 -*-
 require File.expand_path 'test_helper', File.dirname(__FILE__)
 
-class TestPlace < MiniTest::Test
+class TestPlace < Minitest::Test
   include Machiawase
 
   def test_address
-    assert_equal "日本、神奈川県横浜市 横浜市庁舎横浜市役所", Place.new(35.4437078, 139.6380256).address
+    assert_equal "東京都", Place.new(35.4437078, 139.6380256).address
     assert_nil Place.new(nil, nil).address
   end
 
   def test_geocode
-    assert_equal({"lat" => 35.4437078, "lon" => 139.6380256}, Place.geocode('横浜'))
+    assert_equal({"lat" => 35.4, "lon" => 139.6}, Place.geocode('横浜'))
     assert_equal({"lat" => nil, "lon" => nil}, Place.geocode(''))
     assert_equal({"lat" => nil, "lon" => nil}, Place.geocode(nil))
   end
