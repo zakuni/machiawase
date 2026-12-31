@@ -3,10 +3,8 @@
 require 'rubygems'
 require 'machiawase'
 require 'optparse'
-require 'ostruct'
 
-options = OpenStruct.new
-options.show_all = false
+show_all = false
 
 opt_parser = OptionParser.new do |opts|
   opts.banner = 'Usage: machiawase PLACE1 PLACE2 ... [options]'
@@ -15,7 +13,7 @@ opt_parser = OptionParser.new do |opts|
   opts.separator "Specific options:"
 
   opts.on('-a', '--all', 'Show all informations of the result with JSON format') do
-    options.show_all = true
+    show_all = true
   end
 
   opts.separator ""
@@ -35,7 +33,13 @@ opt_parser = OptionParser.new do |opts|
 end
 
 places = opt_parser.parse(ARGV)
-result = Machiawase.where(*places)
-puts options.show_all ? result.to_json : result.address
+abort opt_parser.help if places.empty?
+
+begin
+  result = Machiawase.where(*places)
+  puts show_all ? result.to_json : result.address
+rescue Machiawase::PlaceNotFound, Machiawase::GeocodingError => e
+  abort e.message
+end
 
 

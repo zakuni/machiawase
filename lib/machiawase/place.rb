@@ -20,8 +20,6 @@ module Machiawase
       @lon            = lon
       @address        = nil
       @google_map_url = "http://maps.google.co.jp/maps?q=#{@lat},#{@lon}&ll=#{@lat},#{@lon}&z=14&t=m&brcurrent=3,0x0:0x0,1"
-      @proxy          = Machiawase.parse_proxy(ENV["http_proxy"])
-      Place.configure
     end
 
     def lat=(val)
@@ -36,25 +34,12 @@ module Machiawase
 
     # @return [Hash] geocode of given address.
     def self.geocode(address)
-      Place.configure
-      lat, lon = Geocoder.coordinates(address)
+      lat, lon = GeocodingError.wrap { Geocoder.coordinates(address) }
       {"lat" => lat, "lon" => lon}
-    rescue => exc
-      p exc
-    end
-
-    def self.configure
-      Geocoder.configure(
-        :language => :ja,
-        :http_proxy => ENV["http_proxy"]
-      )
     end
 
     def address
-      Place.configure
-      @address ||= Geocoder.address([@lat, @lon])
-    rescue => exc
-      p exc
+      @address ||= GeocodingError.wrap { Geocoder.address([@lat, @lon]) }
     end
 
     # @return [Hash] attributes with Hash format.
