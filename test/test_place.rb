@@ -16,6 +16,12 @@ class TestPlace < Minitest::Test
     assert_equal({"lat" => nil, "lon" => nil}, Place.geocode(nil))
   end
 
+  def test_find
+    place = Place.find('横浜')
+    assert_equal ['横浜', '横浜市', 35.4, 139.6], [place.name, place.address, place.lat, place.lon]
+    assert_raises(PlaceNotFound) { Place.find('どこか') }
+  end
+
   def test_to_h
     assert_kind_of Hash, Place.new(0, 0).to_h
   end

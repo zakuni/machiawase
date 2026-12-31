@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 module Machiawase
 
+  # @!attribute [r] name
+  #   @return [String, nil] the name given to {Place.find}.
   # @!attribute [r] address
   #   @return [String] the address.
   # @!attribute [r] google_map_url
@@ -12,13 +14,14 @@ module Machiawase
   class Place
     include Geocoder
 
-    attr_reader :address, :google_map_url
+    attr_reader :name, :google_map_url
     attr_accessor :lat, :lon
 
-    def initialize(lat, lon)
+    def initialize(lat, lon, name: nil, address: nil)
       @lat            = lat
       @lon            = lon
-      @address        = nil
+      @name           = name
+      @address        = address
       @google_map_url = "http://maps.google.co.jp/maps?q=#{@lat},#{@lon}&ll=#{@lat},#{@lon}&z=14&t=m&brcurrent=3,0x0:0x0,1"
     end
 
@@ -32,11 +35,25 @@ module Machiawase
       @address      = nil
     end
 
+    # @return [Place] the place that matches the name, with the address it was matched to.
+    # @raise [PlaceNotFound] if there is no such place.
+    # @raise [GeocodingError] if the geocoding service cannot be used.
+    def self.find(name)
+      result = search(name)
+      raise PlaceNotFound.new(name) unless result
+      new(*result.coordinates, name: name, address: result.address)
+    end
+
     # @return [Hash] geocode of given address.
     def self.geocode(address)
-      lat, lon = GeocodingError.wrap { Geocoder.coordinates(address) }
+      lat, lon = search(address)&.coordinates
       {"lat" => lat, "lon" => lon}
     end
+
+    def self.search(name)
+      GeocodingError.wrap { Station.find(name.to_s) || Geocoder.search(name).first }
+    end
+    private_class_method :search
 
     def address
       @address ||= GeocodingError.wrap { Geocoder.address([@lat, @lon]) }

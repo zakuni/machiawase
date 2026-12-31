@@ -40,7 +40,17 @@ place.address
 place.lat
 ```
 
-`Machiawase.where` raises `Machiawase::PlaceNotFound` for an unknown place
+To know which place each name was matched to, find the places first.
+
+```ruby
+places = ['渋谷駅', '東京駅'].map { |name| Machiawase::Place.find(name) }
+places.first.address
+Machiawase::Rendezvous.new(*places).place
+```
+
+With Nominatim, a name that ends with 駅 is looked up as a station in Japan first.
+
+`Machiawase.where` and `Machiawase::Place.find` raise `Machiawase::PlaceNotFound` for an unknown place
 and `Machiawase::GeocodingError` when the geocoding service cannot be used.
 
 To use another geocoding service, call `Geocoder.configure` after requiring machiawase.
