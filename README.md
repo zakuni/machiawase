@@ -5,6 +5,11 @@ Provides command line usage and library to get a middle point of plural points.
 Requires Ruby 3.1 or later. No API key is needed: places are looked up with
 [Nominatim](https://nominatim.org/) (© OpenStreetMap contributors), at most one request per second.
 
+If the environment variable `LOCATIONIQ_API_KEY` is set, [LocationIQ](https://locationiq.com/) is used first,
+and Nominatim only when LocationIQ cannot be used, such as when over its limit.
+Its free plan requires a link to it on commercial websites, and allows caching for up to 48 hours
+(results are cached in memory for that long).
+
 ## Installation
 
 Add this line to your application's Gemfile:
@@ -48,7 +53,8 @@ places.first.address
 Machiawase::Rendezvous.new(*places).place
 ```
 
-With Nominatim, a name that ends with 駅 is looked up as a station in Japan first.
+With Nominatim or LocationIQ, a name that ends with 駅 is looked up as a station in Japan first.
+`Machiawase::Station.nearest(lat, lon)` returns the nearest station within 10 km, or `nil`.
 
 `Machiawase.where` and `Machiawase::Place.find` raise `Machiawase::PlaceNotFound` for an unknown place
 and `Machiawase::GeocodingError` when the geocoding service cannot be used.
